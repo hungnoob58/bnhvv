@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Phiên Dịch Cuốn Chiếu: Nhật ➔ Việt</title>
+  <title>AI Live Translator: Nhật ➔ Việt</title>
   <style>
     :root {
       --bg: #0b0f19;
-      --card: rgba(20, 27, 45, 0.88);
+      --card: rgba(20, 27, 45, 0.85);
       --border: rgba(255, 255, 255, 0.1);
       --accent: #38bdf8;
       --accent-glow: rgba(56, 189, 248, 0.35);
       --danger: #f43f5e;
       --success: #10b981;
-      --warn: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -31,14 +30,21 @@
 
     .container {
       width: 100%;
-      max-width: 500px;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
-    header { text-align: center; padding: 8px 0 4px; }
-    header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    header {
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
     .badge {
       display: inline-block;
       margin-top: 6px;
@@ -47,7 +53,7 @@
       background: rgba(56, 189, 248, 0.15);
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: var(--accent);
-      font-size: 0.83rem;
+      font-size: 0.85rem;
       font-weight: 600;
     }
 
@@ -55,19 +61,30 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 16px;
+      padding: 18px;
       backdrop-filter: blur(12px);
     }
 
-    .input-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
     .input-group:last-child { margin-bottom: 0; }
-    label { font-size: 0.82rem; color: var(--muted); font-weight: 500; display: flex; justify-content: space-between; }
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+    }
     input, select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(11, 15, 25, 0.75);
+      background: rgba(11, 15, 25, 0.7);
       color: var(--text);
       font-size: 0.92rem;
       outline: none;
@@ -79,13 +96,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      padding: 18px 16px;
+      gap: 14px;
+      padding: 20px 16px;
     }
 
     .mic-btn {
-      width: 92px;
-      height: 92px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
       border: none;
       background: linear-gradient(135deg, #0ea5e9, #2563eb);
@@ -95,6 +112,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 0 0 0 var(--accent-glow);
       transition: transform 0.15s ease, background 0.2s ease;
     }
     .mic-btn:active { transform: scale(0.95); }
@@ -109,92 +127,78 @@
       100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
     }
 
-    .status { font-size: 0.92rem; color: var(--muted); text-align: center; min-height: 22px; }
+    .status {
+      font-size: 0.92rem;
+      color: var(--muted);
+      text-align: center;
+      min-height: 22px;
+    }
     .status.connected { color: var(--success); font-weight: 600; }
     .status.error { color: var(--danger); }
 
-    .stats-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
+    .btn-row {
+      display: flex;
+      gap: 10px;
       width: 100%;
     }
-    .stat-pill {
-      background: rgba(11, 15, 25, 0.6);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px;
-      text-align: center;
-    }
-    .stat-pill span { display: block; font-size: 0.72rem; color: var(--muted); }
-    .stat-pill strong { font-size: 0.95rem; color: var(--text); }
-
-    .btn-row { display: flex; gap: 10px; width: 100%; }
     .sub-btn {
       flex: 1;
       padding: 10px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.05);
       color: var(--text);
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
     }
     .sub-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .sub-btn.highlight { border-color: rgba(56, 189, 248, 0.45); color: var(--accent); }
-
-    .transcript-box {
-      max-height: 210px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .sub-btn.highlight {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent);
     }
-    .msg {
-      background: rgba(11, 15, 25, 0.7);
-      border-left: 3px solid var(--accent);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      line-height: 1.45;
-    }
-    .msg .meta {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .empty-msg { font-size: 0.85rem; color: var(--muted); text-align: center; padding: 14px 0; }
 
     .log-box {
-      max-height: 110px;
+      max-height: 190px;
       overflow-y: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.74rem;
-      line-height: 1.4;
+      font-size: 0.78rem;
+      line-height: 1.45;
       color: #cbd5e1;
       background: rgba(0, 0, 0, 0.35);
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 10px;
+      border-radius: 12px;
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .card-header {
+    .log-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       color: var(--muted);
     }
-    .clear-btn { background: none; border: none; color: var(--accent); font-size: 0.8rem; cursor: pointer; }
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>AI Live Translator</h1>
-      <div class="badge">🇯🇵 Nhật ➔ 🇻🇳 Việt • Dịch ngầm cuốn chiếu</div>
+      <div class="badge">🇯🇵 Tiếng Nhật ➔ 🇻🇳 Tiếng Việt</div>
     </header>
 
     <div class="card">
@@ -203,90 +207,66 @@
         <input type="password" id="apiKey" placeholder="Dán API Key vào đây..." />
       </div>
       <div class="input-group">
+        <label for="modelName">Model Gemini</label>
+        <input type="text" id="modelName" value="gemini-3.8-flash" />
+      </div>
+      <div class="input-group">
         <label for="intervalRange">
-          <span>Chu kỳ cắt đoạn dịch ngầm</span>
+          <span>Chu kỳ dịch ngầm</span>
           <strong id="intervalLabel" style="color: var(--accent);">15 giây</strong>
         </label>
         <input type="range" id="intervalRange" min="10" max="20" step="1" value="15" />
-      </div>
-      <div class="input-group">
-        <label for="modelSelect">Model xử lý (Gemini)</label>
-        <select id="modelSelect">
-          <option value="gemini-2.0-flash" selected>gemini-2.0-flash (Nhanh, ổn định)</option>
-          <option value="gemini-1.5-flash">gemini-1.5-flash (Dự phòng)</option>
-        </select>
       </div>
     </div>
 
     <div class="card main-controls">
       <button id="micBtn" class="mic-btn" title="Bắt đầu / Dừng">🎙️</button>
-      <div id="status" class="status">Sẵn sàng — nhấn Micro để nghe liên tục</div>
-
-      <div class="stats-row">
-        <div class="stat-pill">
-          <span>Đoạn hiện tại</span>
-          <strong id="timerStat">0s / 15s</strong>
-        </div>
-        <div class="stat-pill">
-          <span>Đang dịch ngầm</span>
-          <strong id="pendingStat">0</strong>
-        </div>
-        <div class="stat-pill">
-          <span>Chờ đọc</span>
-          <strong id="queueStat">0</strong>
-        </div>
-      </div>
-
+      <div id="status" class="status">Sẵn sàng — nhấn Micro để bắt đầu</div>
       <div class="btn-row">
-        <button id="flushBtn" class="sub-btn highlight" disabled>Dịch ngay đoạn này</button>
-        <button id="stopBtn" class="sub-btn" disabled>Dừng hẳn</button>
+        <button id="flushBtn" class="sub-btn highlight" disabled>Dịch ngay</button>
+        <button id="disconnectBtn" class="sub-btn" disabled>Dừng hẳn</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-header">
-        <span>Bản dịch tiếng Việt</span>
-        <button id="clearTranscriptBtn" class="clear-btn">Xóa</button>
-      </div>
-      <div id="transcriptBox" class="transcript-box">
-        <div class="empty-msg">Chưa có bản dịch nào...</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <span>Nhật ký chạy ngầm</span>
+      <div class="log-header">
+        <span>Nhật ký &amp; Bản dịch</span>
         <button id="clearLogBtn" class="clear-btn">Xóa</button>
       </div>
       <div id="logBox" class="log-box"></div>
     </div>
+
+    <p class="note">
+      Mic vẫn thu liên tục khi đang dịch ngầm mỗi 10–20 giây để không bỏ lỡ câu tiếp theo.
+    </p>
   </div>
 
   <script>
     const apiKeyInput = document.getElementById('apiKey');
+    const modelNameInput = document.getElementById('modelName');
     const intervalRange = document.getElementById('intervalRange');
     const intervalLabel = document.getElementById('intervalLabel');
-    const modelSelect = document.getElementById('modelSelect');
     const micBtn = document.getElementById('micBtn');
     const flushBtn = document.getElementById('flushBtn');
-    const stopBtn = document.getElementById('stopBtn');
+    const disconnectBtn = document.getElementById('disconnectBtn');
     const statusEl = document.getElementById('status');
-    const timerStat = document.getElementById('timerStat');
-    const pendingStat = document.getElementById('pendingStat');
-    const queueStat = document.getElementById('queueStat');
-    const transcriptBox = document.getElementById('transcriptBox');
     const logBox = document.getElementById('logBox');
+    const clearLogBtn = document.getElementById('clearLogBtn');
 
     apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
     apiKeyInput.addEventListener('change', () => {
       localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
     });
 
+    modelNameInput.value = localStorage.getItem('gemini_model') || 'gemini-3.8-flash';
+    modelNameInput.addEventListener('change', () => {
+      localStorage.setItem('gemini_model', modelNameInput.value.trim());
+    });
+
     let chunkSeconds = parseInt(intervalRange.value, 10);
     intervalRange.addEventListener('input', () => {
       chunkSeconds = parseInt(intervalRange.value, 10);
       intervalLabel.textContent = `${chunkSeconds} giây`;
-      timerStat.textContent = `${elapsedSeconds}s / ${chunkSeconds}s`;
     });
 
     let audioCtx = null;
@@ -308,33 +288,12 @@
       logBox.scrollTop = logBox.scrollHeight;
     }
 
-    function updateStats() {
-      timerStat.textContent = `${elapsedSeconds}s / ${chunkSeconds}s`;
-      pendingStat.textContent = String(pendingTasks);
-      queueStat.textContent = String(speechQueue.length);
-    }
-
     function setStatus(text, type = '') {
       statusEl.textContent = text;
       statusEl.className = 'status ' + type;
     }
 
-    document.getElementById('clearLogBtn').onclick = () => { logBox.textContent = ''; };
-    document.getElementById('clearTranscriptBtn').onclick = () => {
-      transcriptBox.innerHTML = '<div class="empty-msg">Chưa có bản dịch nào...</div>';
-    };
-
-    function addTranscript(id, text) {
-      const empty = transcriptBox.querySelector('.empty-msg');
-      if (empty) empty.remove();
-      const time = new Date().toLocaleTimeString('vi-VN', { hour12: false });
-      const div = document.createElement('div');
-      div.className = 'msg';
-      div.innerHTML = `<div class="meta">Đoạn #${id} • ${time}</div><div></div>`;
-      div.lastChild.textContent = text;
-      transcriptBox.appendChild(div);
-      transcriptBox.scrollTop = transcriptBox.scrollHeight;
-    }
+    clearLogBtn.onclick = () => { logBox.textContent = ''; };
 
     function downsampleTo16kHz(float32Array, inputSampleRate) {
       if (inputSampleRate === 16000) {
@@ -412,14 +371,12 @@
     function enqueueSpeech(text) {
       if (!('speechSynthesis' in window)) return;
       speechQueue.push(text);
-      updateStats();
       processSpeechQueue();
     }
 
     function processSpeechQueue() {
       if (isSpeaking || speechQueue.length === 0) return;
       const text = speechQueue.shift();
-      updateStats();
 
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'vi-VN';
@@ -450,15 +407,14 @@
       const id = ++chunkCounter;
       const base64Wav = encodeWavBase64(snapshot, 16000);
       pendingTasks++;
-      updateStats();
-      log(`Gửi đoạn #${id} đi dịch ngầm (không chặn mic)...`);
+      log(`Đoạn #${id}: đang dịch ngầm...`);
 
       translateChunkInBackground(id, base64Wav);
     }
 
     async function translateChunkInBackground(id, base64Wav) {
       const apiKey = apiKeyInput.value.trim();
-      const model = modelSelect.value;
+      const model = (modelNameInput.value.trim() || 'gemini-3.8-flash').replace(/^models\//, '');
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       try {
@@ -470,7 +426,7 @@
               parts: [{
                 text: [
                   'You are a strict Japanese-to-Vietnamese translator.',
-                  'Transcribe mentally and output ONLY the natural Vietnamese translation of the Japanese speech in the audio.',
+                  'Output ONLY the natural Vietnamese translation of the Japanese speech in the audio.',
                   'Do NOT repeat Japanese text.',
                   'Do NOT add explanations, greetings, or notes.',
                   'If there is only silence, noise, or no Japanese speech, output an empty string.'
@@ -493,17 +449,15 @@
 
         const translated = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
         if (translated) {
-          log(`Đoạn #${id} dịch xong -> thêm vào hàng đợi đọc.`);
-          addTranscript(id, translated);
+          log(`Đoạn #${id} ➔ ${translated}`);
           enqueueSpeech(translated);
         } else {
-          log(`Đoạn #${id} không có lời thoại tiếng Nhật.`);
+          log(`Đoạn #${id}: không có tiếng Nhật.`);
         }
       } catch (err) {
-        log(`Lỗi dịch đoạn #${id}: ${err.message}`);
+        log(`Lỗi đoạn #${id}: ${err.message}`);
       } finally {
         pendingTasks = Math.max(0, pendingTasks - 1);
-        updateStats();
       }
     }
 
@@ -515,6 +469,7 @@
         return;
       }
       localStorage.setItem('gemini_api_key', apiKey);
+      localStorage.setItem('gemini_model', modelNameInput.value.trim());
 
       try {
         setStatus('Đang xin quyền micro...');
@@ -528,18 +483,13 @@
 
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') await audioCtx.resume();
-
-        // Kích hoạt speechSynthesis trên iOS Safari
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.getVoices();
-        }
+        if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 
         const source = audioCtx.createMediaStreamSource(mediaStream);
         processor = audioCtx.createScriptProcessor(4096, 1, 1);
         processor.onaudioprocess = (e) => {
           if (!isRecording) return;
-          const inputData = e.inputBuffer.getChannelData(0);
-          currentPcmChunks.push(downsampleTo16kHz(inputData, audioCtx.sampleRate));
+          currentPcmChunks.push(downsampleTo16kHz(e.inputBuffer.getChannelData(0), audioCtx.sampleRate));
         };
 
         source.connect(processor);
@@ -549,14 +499,14 @@
         elapsedSeconds = 0;
         micBtn.classList.add('active');
         flushBtn.disabled = false;
-        stopBtn.disabled = false;
-        setStatus(`Đang thu liên tục — tự dịch ngầm mỗi ${chunkSeconds}s`, 'connected');
-        log('Bắt đầu thu âm liên tục.');
+        disconnectBtn.disabled = false;
+        setStatus(`Đang nghe tiếng Nhật... (0s/${chunkSeconds}s)`, 'connected');
+        log(`Bắt đầu thu âm (model: ${modelNameInput.value.trim()}).`);
 
         tickTimer = setInterval(() => {
           if (!isRecording) return;
           elapsedSeconds++;
-          updateStats();
+          setStatus(`Đang nghe tiếng Nhật... (${elapsedSeconds}s/${chunkSeconds}s${pendingTasks ? `, đang dịch: ${pendingTasks}` : ''})`, 'connected');
           if (elapsedSeconds >= chunkSeconds) {
             dispatchCurrentChunk();
           }
@@ -591,11 +541,10 @@
       }
       micBtn.classList.remove('active');
       flushBtn.disabled = true;
-      stopBtn.disabled = true;
+      disconnectBtn.disabled = true;
       elapsedSeconds = 0;
-      updateStats();
       if (statusEl.className !== 'status error') {
-        setStatus('Đã dừng thu (các đoạn đang dịch ngầm vẫn tiếp tục)');
+        setStatus('Đã dừng — nhấn Micro để bắt đầu lại');
       }
     }
 
@@ -606,7 +555,7 @@
     flushBtn.onclick = () => {
       if (isRecording) dispatchCurrentChunk();
     };
-    stopBtn.onclick = stopRecording;
+    disconnectBtn.onclick = stopRecording;
   </script>
 </body>
 </html>
