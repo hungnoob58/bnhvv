@@ -1,995 +1,533 @@
 <!DOCTYPE html>
-<html lang="vi" class="dark">
+<html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Phiên Dịch Thời Gian Thực - AI Live Translator</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        glass: 'rgba(15, 23, 42, 0.65)',
-                        glassBorder: 'rgba(148, 163, 184, 0.15)',
-                    },
-                    animation: {
-                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'ripple': 'ripple 1.8s cubic-bezier(0, 0.2, 0.8, 1) infinite',
-                    },
-                    keyframes: {
-                        ripple: {
-                            '0%': { transform: 'scale(0.95)', opacity: '0.8' },
-                            '100%': { transform: 'scale(1.6)', opacity: '0' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Phiên Dịch Trực Tiếp: Nhật ➔ Việt</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: rgba(20, 27, 45, 0.85);
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --danger: #f43f5e;
+      --success: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
 
-    <style>
-        body {
-            background-color: #020617;
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.12) 0px, transparent 50%),
-                radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
-            background-attachment: fixed;
-            color: #f8fafc;
-            -webkit-tap-highlight-color: transparent;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #172038 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
 
-        .glass-panel {
-            background: rgba(15, 23, 42, 0.65);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(148, 163, 184, 0.15);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
-        /* Custom subtle scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.3);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(100, 116, 139, 0.4);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(148, 163, 184, 0.6);
-        }
-    </style>
+    header {
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .input-group:last-child { margin-bottom: 0; }
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.7);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .main-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 16px;
+    }
+
+    .mic-btn {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: white;
+      font-size: 2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 0 var(--accent-glow);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .mic-btn:active { transform: scale(0.95); }
+    .mic-btn.active {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      70% { box-shadow: 0 0 0 22px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+
+    .status {
+      font-size: 0.92rem;
+      color: var(--muted);
+      text-align: center;
+      min-height: 22px;
+    }
+    .status.connected { color: var(--success); font-weight: 600; }
+    .status.error { color: var(--danger); }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .sub-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .sub-btn.muted {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+    }
+
+    .log-box {
+      max-height: 180px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 10px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-sky-500/30">
-
-    <!-- Toast Notification Container (Replaces alert()) -->
-    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[90%] max-w-md pointer-events-none"></div>
-
-    <!-- Header -->
-    <header class="w-full max-w-3xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
-                </svg>
-            </div>
-            <div>
-                <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">AI Live Translator</h1>
-                <p class="text-[11px] sm:text-xs text-slate-400">Phiên dịch giọng nói thời gian thực</p>
-            </div>
-        </div>
-
-        <!-- Settings Toggle Button -->
-        <button id="toggle-settings-btn" class="p-2.5 rounded-xl bg-slate-800/70 hover:bg-slate-700/80 border border-slate-700/60 text-slate-200 transition active:scale-95 flex items-center gap-2 text-xs font-medium" title="Cài đặt">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-            </svg>
-            <span class="hidden sm:inline">Cài đặt</span>
-        </button>
+<body>
+  <div class="container">
+    <header>
+      <h1>AI Live Translator</h1>
+      <div class="badge">🇯🇵 Tiếng Nhật ➔ 🇻🇳 Tiếng Việt</div>
     </header>
 
-    <!-- Main Content -->
-    <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-3 flex flex-col gap-4">
+    <div class="card">
+      <div class="input-group">
+        <label for="apiKey">Gemini API Key (Google AI Studio)</label>
+        <input type="password" id="apiKey" placeholder="Dán API Key vào đây..." />
+      </div>
+      <div class="input-group">
+        <label for="voiceName">Giọng đọc tiếng Việt</label>
+        <select id="voiceName">
+          <option value="Aoede" selected>Aoede (Nữ - tự nhiên)</option>
+          <option value="Puck">Puck (Nam)</option>
+          <option value="Charon">Charon (Nam - trầm)</option>
+          <option value="Kore">Kore (Nữ)</option>
+        </select>
+      </div>
+    </div>
 
-        <!-- Settings Panel (Collapsible) -->
-        <section id="settings-panel" class="glass-panel rounded-2xl p-4 sm:p-5 transition-all duration-300 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-700/50 pb-2.5">
-                <h2 class="text-sm font-semibold text-slate-100 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-                    Cấu hình API & Giọng nói
-                </h2>
-                <span class="text-[11px] text-slate-400">Tự động lưu trên trình duyệt</span>
-            </div>
+    <div class="card main-controls">
+      <button id="micBtn" class="mic-btn" title="Bắt đầu / Dừng">🎙️</button>
+      <div id="status" class="status">Sẵn sàng — nhấn Micro để bắt đầu</div>
+      <div class="btn-row">
+        <button id="muteBtn" class="sub-btn" disabled>Tắt mic</button>
+        <button id="disconnectBtn" class="sub-btn" disabled>Ngắt kết nối</button>
+      </div>
+    </div>
 
-            <!-- API Key Input -->
-            <div>
-                <div class="flex items-center justify-between mb-1.5">
-                    <label for="api-key-input" class="text-xs font-medium text-slate-300">Gemini API Key</label>
-                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-400 hover:text-sky-300 hover:underline flex items-center gap-1">
-                        Lấy key miễn phí (AI Studio)
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                    </a>
-                </div>
-                <div class="relative">
-                    <input id="api-key-input" type="password" placeholder="Dán mã AIzaSy... của bạn vào đây" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3.5 py-2.5 pr-10 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition">
-                    <button id="toggle-key-visibility" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-200 transition" title="Hiện/Ẩn API Key">
-                        <svg id="eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
+    <div class="card">
+      <div class="log-header">
+        <span>Nhật ký kết nối</span>
+        <button id="clearLogBtn" class="clear-btn">Xóa</button>
+      </div>
+      <div id="logBox" class="log-box"></div>
+    </div>
 
-            <!-- Grid Settings -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <!-- Language Pair -->
-                <div>
-                    <label for="lang-pair-select" class="block text-xs font-medium text-slate-300 mb-1.5">Cặp ngôn ngữ</label>
-                    <select id="lang-pair-select" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500/50">
-                        <option value="vi-ja">Tiếng Việt ↔ 日本語</option>
-                        <option value="vi-en">Tiếng Việt ↔ English</option>
-                        <option value="ja-en">日本語 ↔ English</option>
-                    </select>
-                </div>
+    <p class="note">
+      Mẹo: Đeo tai nghe khi dùng để loa không vọng lại vào mic làm AI tự nghe chính nó. Mở file này trực tiếp trên Chrome/Edge hoặc up lên GitHub Pages/Netlify để chạy trên iPhone.
+    </p>
+  </div>
 
-                <!-- Voice Selector -->
-                <div>
-                    <label for="voice-select" class="block text-xs font-medium text-slate-300 mb-1.5">Giọng đọc AI</label>
-                    <select id="voice-select" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500/50">
-                        <option value="Aoede">Aoede (Nữ, tự nhiên)</option>
-                        <option value="Puck">Puck (Nam, năng động)</option>
-                        <option value="Charon">Charon (Nam, trầm ấm)</option>
-                        <option value="Kore">Kore (Nữ, nhẹ nhàng)</option>
-                        <option value="Fenrir">Fenrir (Nam, mạnh mẽ)</option>
-                    </select>
-                </div>
+  <script>
+    const apiKeyInput = document.getElementById('apiKey');
+    const voiceSelect = document.getElementById('voiceName');
+    const micBtn = document.getElementById('micBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const disconnectBtn = document.getElementById('disconnectBtn');
+    const statusEl = document.getElementById('status');
+    const logBox = document.getElementById('logBox');
+    const clearLogBtn = document.getElementById('clearLogBtn');
 
-                <!-- API Version -->
-                <div>
-                    <label for="api-version-select" class="block text-xs font-medium text-slate-300 mb-1.5">Phiên bản Endpoint</label>
-                    <select id="api-version-select" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500/50">
-                        <option value="v1beta">v1beta (Mặc định)</option>
-                        <option value="v1alpha">v1alpha (Dự phòng)</option>
-                    </select>
-                </div>
-            </div>
+    // Load saved API key
+    apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
+    apiKeyInput.addEventListener('change', () => {
+      localStorage.setItem('gemini_api_key', apiKeyInput.value.trim());
+    });
 
-            <!-- Model Selector with custom input -->
-            <div>
-                <label for="model-select" class="block text-xs font-medium text-slate-300 mb-1.5">Model Gemini Live</label>
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <select id="model-select" class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500/50">
-                        <option value="models/gemini-2.0-flash-exp">models/gemini-2.0-flash-exp</option>
-                        <option value="models/gemini-2.5-flash-native-audio-preview-09-2025">models/gemini-2.5-flash-native-audio</option>
-                        <option value="custom">Tự nhập tên model khác...</option>
-                    </select>
-                    <input id="custom-model-input" type="text" placeholder="vd: models/gemini-..." class="hidden flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/50">
-                </div>
-            </div>
-        </section>
+    let ws = null;
+    let audioCtx = null;
+    let mediaStream = null;
+    let processor = null;
+    let isConnected = false;
+    let isMuted = false;
+    let nextPlayTime = 0;
 
-        <!-- Core Translator Stage -->
-        <section class="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center relative overflow-hidden min-h-[340px] sm:min-h-[380px]">
-            
-            <!-- Status Badge -->
-            <div id="status-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-medium text-slate-300 mb-6 transition-all duration-300">
-                <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-                <span id="status-text">Chưa kết nối</span>
-            </div>
+    function log(msg) {
+      const time = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+      logBox.textContent += `[${time}] ${msg}\n`;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
 
-            <!-- Active Language Pair Pill -->
-            <div id="active-lang-pill" class="text-xs font-medium text-sky-300/90 bg-sky-500/10 border border-sky-500/20 px-3 py-1 rounded-full mb-6">
-                Tiếng Việt ↔ 日本語
-            </div>
+    function setStatus(text, type = '') {
+      statusEl.textContent = text;
+      statusEl.className = 'status ' + type;
+    }
 
-            <!-- Central Pulsing Microphone Button -->
-            <div class="relative flex items-center justify-center my-2">
-                <!-- Animated Ripple Rings (shown when active) -->
-                <div id="ripple-ring-1" class="absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-sky-500/30 hidden animate-ripple"></div>
-                <div id="ripple-ring-2" class="absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-emerald-500/25 hidden animate-ripple" style="animation-delay: 0.6s;"></div>
+    clearLogBtn.onclick = () => { logBox.textContent = ''; };
 
-                <button id="main-mic-btn" class="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white shadow-2xl shadow-sky-500/30 flex items-center justify-center transition-all duration-300 active:scale-95 focus:outline-none focus:ring-4 focus:ring-sky-500/40" aria-label="Bắt đầu hoặc dừng phiên dịch">
-                    <!-- Mic Icon -->
-                    <svg id="mic-icon-main" class="w-10 h-10 sm:w-12 sm:h-12 transition-transform" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                        <line x1="12" y1="19" x2="12" y2="23"/>
-                        <line x1="8" y1="23" x2="16" y2="23"/>
-                    </svg>
-                    <!-- Stop Icon (Hidden by default) -->
-                    <svg id="stop-icon-main" class="w-9 h-9 sm:w-10 sm:h-10 hidden" fill="currentColor" viewBox="0 0 24 24">
-                        <rect x="6" y="6" width="12" height="12" rx="2"/>
-                    </svg>
-                </button>
-            </div>
+    function arrayBufferToBase64(buffer) {
+      let binary = '';
+      const bytes = new Uint8Array(buffer);
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
 
-            <p id="cta-hint" class="text-xs text-slate-400 mt-4 text-center">Nhấn vào micro để bắt đầu phiên dịch trực tiếp</p>
+    function base64ToInt16Array(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new Int16Array(bytes.buffer);
+    }
 
-            <!-- Real-time Canvas Audio Visualizer -->
-            <div class="w-full h-16 sm:h-20 mt-6 rounded-2xl bg-slate-950/60 border border-slate-800/80 overflow-hidden px-2 flex items-center justify-center">
-                <canvas id="visualizer-canvas" class="w-full h-full block"></canvas>
-            </div>
+    function downsampleTo16kHz(float32Array, inputSampleRate) {
+      if (inputSampleRate === 16000) {
+        const int16 = new Int16Array(float32Array.length);
+        for (let i = 0; i < float32Array.length; i++) {
+          const s = Math.max(-1, Math.min(1, float32Array[i]));
+          int16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+        }
+        return int16;
+      }
+      const ratio = inputSampleRate / 16000;
+      const newLength = Math.round(float32Array.length / ratio);
+      const int16 = new Int16Array(newLength);
+      let offsetResult = 0;
+      let offsetBuffer = 0;
+      while (offsetResult < int16.length) {
+        const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
+        let accum = 0, count = 0;
+        for (let i = offsetBuffer; i < nextOffsetBuffer && i < float32Array.length; i++) {
+          accum += float32Array[i];
+          count++;
+        }
+        const s = Math.max(-1, Math.min(1, count ? accum / count : 0));
+        int16[offsetResult] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+        offsetResult++;
+        offsetBuffer = nextOffsetBuffer;
+      }
+      return int16;
+    }
 
-            <!-- Secondary Controls (Mute & Disconnect) -->
-            <div id="secondary-controls" class="flex items-center justify-center gap-3 mt-5 w-full opacity-40 pointer-events-none transition-opacity duration-300">
-                <button id="mute-btn" class="flex-1 max-w-[160px] py-2.5 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 flex items-center justify-center gap-2 transition active:scale-95">
-                    <svg id="mute-icon-off" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                    </svg>
-                    <svg id="mute-icon-on" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <line x1="1" y1="1" x2="23" y2="23"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/>
-                    </svg>
-                    <span id="mute-btn-text">Tắt mic</span>
-                </button>
+    function playPCM24kHz(base64Data) {
+      if (!audioCtx) return;
+      const int16 = base64ToInt16Array(base64Data);
+      const float32 = new Float32Array(int16.length);
+      for (let i = 0; i < int16.length; i++) {
+        float32[i] = int16[i] / 32768.0;
+      }
+      const buffer = audioCtx.createBuffer(1, float32.length, 24000);
+      buffer.getChannelData(0).set(float32);
 
-                <button id="disconnect-btn" class="flex-1 max-w-[160px] py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs sm:text-sm font-medium text-rose-300 flex items-center justify-center gap-2 transition active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
-                    </svg>
-                    <span>Ngắt kết nối</span>
-                </button>
-            </div>
-        </section>
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(audioCtx.destination);
 
-        <!-- Collapsible Debug Log & Transcript Area -->
-        <section class="glass-panel rounded-2xl overflow-hidden">
-            <button id="toggle-log-btn" class="w-full px-4 py-3 flex items-center justify-between text-xs font-medium text-slate-300 hover:bg-slate-800/40 transition">
-                <span class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                    Nhật ký kết nối & Văn bản (Transcript)
-                </span>
-                <svg id="log-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                </svg>
-            </button>
-            <div id="log-container" class="hidden border-t border-slate-700/50 bg-slate-950/70">
-                <div class="flex justify-end px-3 py-1.5 border-b border-slate-800/60">
-                    <button id="clear-log-btn" class="text-[11px] text-slate-400 hover:text-slate-200 transition">Xóa nhật ký</button>
-                </div>
-                <div id="log-content" class="h-36 overflow-y-auto p-3 font-mono text-[11px] space-y-1.5 text-slate-300">
-                    <div class="text-slate-500">Sẵn sàng khởi động...</div>
-                </div>
-            </div>
-        </section>
-    </main>
+      const now = audioCtx.currentTime;
+      if (nextPlayTime < now) nextPlayTime = now;
+      source.start(nextPlayTime);
+      nextPlayTime += buffer.duration;
+    }
 
-    <!-- Footer -->
-    <footer class="w-full max-w-3xl mx-auto px-4 py-4 text-center text-[11px] text-slate-500">
-        Sử dụng trực tiếp Gemini Multimodal Live API qua WebSocket. Mẹo: Đeo tai nghe để tránh âm thanh loa vọng lại vào micro.
-    </footer>
+    async function connectAndStart() {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        alert('Vui lòng dán Gemini API Key trước!');
+        apiKeyInput.focus();
+        return;
+      }
+      localStorage.setItem('gemini_api_key', apiKey);
 
-    <script>
-        /**
-         * =====================================================================
-         * 1. STATE & DOM ELEMENTS
-         * =====================================================================
-         */
-        const dom = {
-            apiKeyInput: document.getElementById('api-key-input'),
-            toggleKeyVisibility: document.getElementById('toggle-key-visibility'),
-            langPairSelect: document.getElementById('lang-pair-select'),
-            voiceSelect: document.getElementById('voice-select'),
-            apiVersionSelect: document.getElementById('api-version-select'),
-            modelSelect: document.getElementById('model-select'),
-            customModelInput: document.getElementById('custom-model-input'),
-            settingsPanel: document.getElementById('settings-panel'),
-            toggleSettingsBtn: document.getElementById('toggle-settings-btn'),
-            
-            statusBadge: document.getElementById('status-badge'),
-            statusDot: document.getElementById('status-dot'),
-            statusText: document.getElementById('status-text'),
-            activeLangPill: document.getElementById('active-lang-pill'),
-            
-            mainMicBtn: document.getElementById('main-mic-btn'),
-            micIconMain: document.getElementById('mic-icon-main'),
-            stopIconMain: document.getElementById('stop-icon-main'),
-            rippleRing1: document.getElementById('ripple-ring-1'),
-            rippleRing2: document.getElementById('ripple-ring-2'),
-            ctaHint: document.getElementById('cta-hint'),
-            
-            secondaryControls: document.getElementById('secondary-controls'),
-            muteBtn: document.getElementById('mute-btn'),
-            muteIconOff: document.getElementById('mute-icon-off'),
-            muteIconOn: document.getElementById('mute-icon-on'),
-            muteBtnText: document.getElementById('mute-btn-text'),
-            disconnectBtn: document.getElementById('disconnect-btn'),
-            
-            canvas: document.getElementById('visualizer-canvas'),
-            toggleLogBtn: document.getElementById('toggle-log-btn'),
-            logChevron: document.getElementById('log-chevron'),
-            logContainer: document.getElementById('log-container'),
-            logContent: document.getElementById('log-content'),
-            clearLogBtn: document.getElementById('clear-log-btn'),
-            toastContainer: document.getElementById('toast-container'),
+      try {
+        setStatus('Đang xin quyền micro...');
+        log('Đang yêu cầu quyền truy cập micro...');
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+        nextPlayTime = audioCtx.currentTime;
+
+        const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
+        setStatus('Đang kết nối Gemini Live API...');
+        log('Đang mở kết nối WebSocket...');
+        ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => {
+          log('Đã kết nối WebSocket. Đang gửi lệnh dịch Nhật ➔ Việt...');
+          const setupMsg = {
+            setup: {
+              model: 'models/gemini-2.0-flash-exp',
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: {
+                      voiceName: voiceSelect.value
+                    }
+                  }
+                }
+              },
+              systemInstruction: {
+                parts: [
+                  {
+                    text: [
+                      'You are a strict, real-time simultaneous interpreter from Japanese to Vietnamese ONLY.',
+                      'RULES:',
+                      '1. Whenever you hear Japanese speech, IMMEDIATELY translate it into natural, accurate Vietnamese and speak ONLY the Vietnamese translation.',
+                      '2. NEVER repeat the original Japanese.',
+                      '3. NEVER answer questions, NEVER greet, NEVER chat, and NEVER add explanations or commentary.',
+                      '4. Output ONLY the translated Vietnamese speech. Nothing else.',
+                      '5. If the audio is silent, noise, or not Japanese, output nothing.'
+                    ].join('\n')
+                  }
+                ]
+              }
+            }
+          };
+          ws.send(JSON.stringify(setupMsg));
+          isConnected = true;
+          micBtn.classList.add('active');
+          muteBtn.disabled = false;
+          disconnectBtn.disabled = false;
+          setStatus('Đang nghe tiếng Nhật & dịch sang Việt...', 'connected');
+          startStreamingMic();
         };
 
-        const LANGUAGE_PAIRS = {
-            'vi-ja': { label: 'Tiếng Việt ↔ 日本語', langA: 'Vietnamese', langB: 'Japanese' },
-            'vi-en': { label: 'Tiếng Việt ↔ English', langA: 'Vietnamese', langB: 'English' },
-            'ja-en': { label: '日本語 ↔ English', langA: 'Japanese', langB: 'English' },
+        ws.onmessage = async (event) => {
+          try {
+            let text = event.data;
+            if (event.data instanceof Blob) {
+              text = await event.data.text();
+            }
+            const data = JSON.parse(text);
+            if (data.setupComplete) {
+              log('Sẵn sàng! Đang lắng nghe tiếng Nhật...');
+            }
+            const parts = data?.serverContent?.modelTurn?.parts;
+            if (parts) {
+              for (const part of parts) {
+                if (part.inlineData && part.inlineData.mimeType && part.inlineData.mimeType.startsWith('audio/pcm')) {
+                  playPCM24kHz(part.inlineData.data);
+                }
+              }
+            }
+          } catch (e) {
+            log('Lỗi đọc dữ liệu: ' + e.message);
+          }
         };
 
-        let ws = null;
-        let isConnected = false;
-        let isMuted = false;
-
-        // Web Audio variables
-        let inputAudioCtx = null;
-        let outputAudioCtx = null;
-        let micStream = null;
-        let scriptProcessor = null;
-        let micSourceNode = null;
-        let nextPlayTime = 0;
-        let activeAudioSources = [];
-
-        // Visualizer variables
-        let inputAudioLevel = 0;
-        let outputAudioLevel = 0;
-        let animationFrameId = null;
-
-        /**
-         * =====================================================================
-         * 2. INITIALIZATION & SETTINGS PERSISTENCE
-         * =====================================================================
-         */
-        function loadSettings() {
-            const savedKey = localStorage.getItem('gemini_live_api_key') || '';
-            const savedLang = localStorage.getItem('gemini_live_lang') || 'vi-ja';
-            const savedVoice = localStorage.getItem('gemini_live_voice') || 'Aoede';
-            const savedApiVer = localStorage.getItem('gemini_live_api_ver') || 'v1beta';
-            const savedModel = localStorage.getItem('gemini_live_model') || 'models/gemini-2.0-flash-exp';
-
-            dom.apiKeyInput.value = savedKey;
-            dom.langPairSelect.value = savedLang;
-            dom.voiceSelect.value = savedVoice;
-            dom.apiVersionSelect.value = savedApiVer;
-
-            if (Array.from(dom.modelSelect.options).some(opt => opt.value === savedModel)) {
-                dom.modelSelect.value = savedModel;
-                dom.customModelInput.classList.add('hidden');
-            } else {
-                dom.modelSelect.value = 'custom';
-                dom.customModelInput.value = savedModel;
-                dom.customModelInput.classList.remove('hidden');
-            }
-
-            dom.activeLangPill.textContent = LANGUAGE_PAIRS[savedLang].label;
-
-            // Hide settings panel initially if API key is already saved
-            if (savedKey) {
-                dom.settingsPanel.classList.add('hidden');
-            }
-        }
-
-        function saveSettings() {
-            localStorage.setItem('gemini_live_api_key', dom.apiKeyInput.value.trim());
-            localStorage.setItem('gemini_live_lang', dom.langPairSelect.value);
-            localStorage.setItem('gemini_live_voice', dom.voiceSelect.value);
-            localStorage.setItem('gemini_live_api_ver', dom.apiVersionSelect.value);
-            const activeModel = getSelectedModel();
-            localStorage.setItem('gemini_live_model', activeModel);
-            dom.activeLangPill.textContent = LANGUAGE_PAIRS[dom.langPairSelect.value].label;
-        }
-
-        function getSelectedModel() {
-            if (dom.modelSelect.value === 'custom') {
-                return dom.customModelInput.value.trim() || 'models/gemini-2.0-flash-exp';
-            }
-            return dom.modelSelect.value;
-        }
-
-        /**
-         * =====================================================================
-         * 3. UI HELPERS (TOAST, LOG, STATUS)
-         * =====================================================================
-         */
-        function showToast(message, type = 'info') {
-            const toast = document.createElement('div');
-            const colors = {
-                error: 'bg-rose-950/90 border-rose-500/50 text-rose-200',
-                success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
-                info: 'bg-slate-900/90 border-sky-500/40 text-sky-100',
-            };
-            toast.className = `px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium shadow-xl backdrop-blur-md transition-all duration-300 opacity-0 -translate-y-2 ${colors[type] || colors.info}`;
-            toast.textContent = message;
-            dom.toastContainer.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('opacity-0', '-translate-y-2');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3800);
-        }
-
-        function addLog(message, type = 'info') {
-            const time = new Date().toLocaleTimeString('vi-VN', { hour12: false });
-            const line = document.createElement('div');
-            const colorMap = {
-                info: 'text-slate-300',
-                ok: 'text-emerald-400',
-                warn: 'text-amber-400',
-                err: 'text-rose-400',
-                ai: 'text-sky-300',
-            };
-            line.className = `${colorMap[type] || 'text-slate-300'} break-words`;
-            line.textContent = `[${time}] ${message}`;
-            dom.logContent.appendChild(line);
-            dom.logContent.scrollTop = dom.logContent.scrollHeight;
-        }
-
-        function setStatus(state, text) {
-            dom.statusText.textContent = text;
-            // Reset dot & button styles
-            dom.statusDot.className = 'w-2.5 h-2.5 rounded-full transition-colors';
-            dom.rippleRing1.classList.add('hidden');
-            dom.rippleRing2.classList.add('hidden');
-
-            if (state === 'idle') {
-                dom.statusDot.classList.add('bg-slate-500');
-                dom.statusBadge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800/90 border border-slate-700 text-xs sm:text-sm font-medium text-slate-300 mb-6 transition-all';
-                dom.mainMicBtn.className = 'relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white shadow-2xl shadow-sky-500/30 flex items-center justify-center transition-all duration-300 active:scale-95 focus:outline-none focus:ring-4 focus:ring-sky-500/40';
-                dom.micIconMain.classList.remove('hidden');
-                dom.stopIconMain.classList.add('hidden');
-                dom.ctaHint.textContent = 'Nhấn vào micro để bắt đầu phiên dịch trực tiếp';
-                dom.secondaryControls.classList.add('opacity-40', 'pointer-events-none');
-            } else if (state === 'connecting') {
-                dom.statusDot.classList.add('bg-amber-400', 'animate-pulse');
-                dom.statusBadge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs sm:text-sm font-medium text-amber-300 mb-6 transition-all';
-                dom.ctaHint.textContent = 'Đang thiết lập kết nối bảo mật tới Gemini...';
-            } else if (state === 'listening') {
-                dom.statusDot.classList.add('bg-emerald-400', 'animate-pulse');
-                dom.statusBadge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs sm:text-sm font-medium text-emerald-300 mb-6 transition-all';
-                dom.mainMicBtn.className = 'relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white shadow-2xl shadow-rose-500/30 flex items-center justify-center transition-all duration-300 active:scale-95 focus:outline-none focus:ring-4 focus:ring-rose-500/40';
-                dom.micIconMain.classList.add('hidden');
-                dom.stopIconMain.classList.remove('hidden');
-                if (!isMuted) {
-                    dom.rippleRing1.classList.remove('hidden');
-                    dom.rippleRing2.classList.remove('hidden');
-                }
-                dom.ctaHint.textContent = isMuted ? 'Micro đang tạm tắt' : 'Hãy nói tự nhiên, AI sẽ tự động dịch...';
-                dom.secondaryControls.classList.remove('opacity-40', 'pointer-events-none');
-            } else if (state === 'speaking') {
-                dom.statusDot.classList.add('bg-sky-400', 'animate-ping');
-                dom.statusBadge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-xs sm:text-sm font-medium text-sky-300 mb-6 transition-all';
-                dom.rippleRing1.classList.remove('hidden');
-                dom.rippleRing2.classList.remove('hidden');
-                dom.ctaHint.textContent = 'Đang phát giọng dịch...';
-            } else if (state === 'error') {
-                dom.statusDot.classList.add('bg-rose-500');
-                dom.statusBadge.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-xs sm:text-sm font-medium text-rose-300 mb-6 transition-all';
-                dom.micIconMain.classList.remove('hidden');
-                dom.stopIconMain.classList.add('hidden');
-                dom.ctaHint.textContent = 'Đã xảy ra lỗi. Kiểm tra API Key hoặc nhật ký.';
-                dom.secondaryControls.classList.add('opacity-40', 'pointer-events-none');
-            }
-        }
-
-        /**
-         * =====================================================================
-         * 4. AUDIO CONVERSION UTILITIES (PCM 16kHz / 24kHz <-> Base64)
-         * =====================================================================
-         */
-        function downsampleBuffer(buffer, inputSampleRate, outputSampleRate) {
-            if (outputSampleRate === inputSampleRate) {
-                return buffer;
-            }
-            const sampleRateRatio = inputSampleRate / outputSampleRate;
-            const newLength = Math.round(buffer.length / sampleRateRatio);
-            const result = new Float32Array(newLength);
-            let offsetResult = 0;
-            let offsetBuffer = 0;
-            while (offsetResult < result.length) {
-                const nextOffsetBuffer = Math.round((offsetResult + 1) * sampleRateRatio);
-                let accum = 0, count = 0;
-                for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) {
-                    accum += buffer[i];
-                    count++;
-                }
-                result[offsetResult] = count > 0 ? accum / count : 0;
-                offsetResult++;
-                offsetBuffer = nextOffsetBuffer;
-            }
-            return result;
-        }
-
-        function floatTo16BitPCM(float32Array) {
-            const buffer = new ArrayBuffer(float32Array.length * 2);
-            const view = new DataView(buffer);
-            for (let i = 0; i < float32Array.length; i++) {
-                let s = Math.max(-1, Math.min(1, float32Array[i]));
-                view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-            }
-            return buffer;
-        }
-
-        function arrayBufferToBase64(buffer) {
-            const bytes = new Uint8Array(buffer);
-            let binary = '';
-            const chunkSize = 0x8000;
-            for (let i = 0; i < bytes.length; i += chunkSize) {
-                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
-            }
-            return btoa(binary);
-        }
-
-        function base64ToFloat32PCM(base64) {
-            const binaryString = atob(base64);
-            const len = binaryString.length;
-            const bytes = new Uint8Array(len);
-            for (let i = 0; i < len; i++) {
-                bytes[i] = binaryString.charCodeAt(i);
-            }
-            const int16 = new Int16Array(bytes.buffer);
-            const float32 = new Float32Array(int16.length);
-            for (let i = 0; i < int16.length; i++) {
-                float32[i] = int16[i] / 32768.0;
-            }
-            return float32;
-        }
-
-        /**
-         * =====================================================================
-         * 5. WEBSOCKET & GEMINI LIVE API CONNECTION
-         * =====================================================================
-         */
-        async function startTranslator() {
-            const apiKey = dom.apiKeyInput.value.trim();
-            if (!apiKey) {
-                dom.settingsPanel.classList.remove('hidden');
-                dom.apiKeyInput.focus();
-                showToast('Vui lòng nhập Gemini API Key trước khi bắt đầu!', 'error');
-                return;
-            }
-
-            saveSettings();
-            setStatus('connecting', 'Đang kết nối...');
-            addLog('Đang yêu cầu quyền truy cập micro...', 'info');
-
-            // 1. Initialize AudioContexts on user gesture (critical for iPhone Safari)
-            try {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!inputAudioCtx) inputAudioCtx = new AudioContextClass();
-                if (!outputAudioCtx) outputAudioCtx = new AudioContextClass({ sampleRate: 24000 });
-
-                if (inputAudioCtx.state === 'suspended') await inputAudioCtx.resume();
-                if (outputAudioCtx.state === 'suspended') await outputAudioCtx.resume();
-
-                micStream = await navigator.mediaDevices.getUserMedia({
-                    audio: {
-                        echoCancellation: true,
-                        noiseSuppression: true,
-                        autoGainControl: true,
-                        channelCount: 1,
-                    }
-                });
-                addLog('Đã cấp quyền micro thành công.', 'ok');
-            } catch (err) {
-                addLog(`Lỗi micro: ${err.message}`, 'err');
-                showToast('Không thể truy cập micro. Vui lòng cấp quyền trong cài đặt trình duyệt!', 'error');
-                setStatus('error', 'Lỗi quyền Micro');
-                return;
-            }
-
-            // 2. Open WebSocket to Gemini Multimodal Live API
-            const apiVer = dom.apiVersionSelect.value || 'v1beta';
-            const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${apiVer}.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
-            const selectedModel = getSelectedModel();
-            const pair = LANGUAGE_PAIRS[dom.langPairSelect.value];
-            const voiceName = dom.voiceSelect.value;
-
-            addLog(`Đang kết nối WebSocket (${apiVer}) - Model: ${selectedModel}...`, 'info');
-
-            try {
-                ws = new WebSocket(wsUrl);
-            } catch (err) {
-                addLog(`Không thể tạo WebSocket: ${err.message}`, 'err');
-                setStatus('error', 'Lỗi kết nối');
-                stopTranslator(false);
-                return;
-            }
-
-            ws.onopen = () => {
-                isConnected = true;
-                addLog('WebSocket đã mở! Đang gửi cấu hình phiên dịch...', 'ok');
-
-                const systemPrompt = `You are a real-time two-way simultaneous speech interpreter between ${pair.langA} and ${pair.langB}.
-STRICT RULES:
-1. When you hear ${pair.langA}, immediately translate and speak it naturally in ${pair.langB}.
-2. When you hear ${pair.langB}, immediately translate and speak it naturally in ${pair.langA}.
-3. ONLY output the spoken translation. NEVER reply conversationally, NEVER answer questions directed at the speaker, NEVER explain, and NEVER add filler words.`;
-
-                const setupMsg = {
-                    setup: {
-                        model: selectedModel,
-                        generationConfig: {
-                            responseModalities: ["AUDIO"],
-                            speechConfig: {
-                                voiceConfig: {
-                                    prebuiltVoiceConfig: {
-                                        voiceName: voiceName
-                                    }
-                                }
-                            }
-                        },
-                        systemInstruction: {
-                            parts: [{ text: systemPrompt }]
-                        }
-                    }
-                };
-
-                ws.send(JSON.stringify(setupMsg));
-                startMicStreaming();
-                setStatus('listening', 'Đang nghe & dịch...');
-                showToast(`Đã kết nối! (${pair.label})`, 'success');
-            };
-
-            ws.onmessage = async (event) => {
-                try {
-                    let rawText = '';
-                    if (typeof event.data === 'string') {
-                        rawText = event.data;
-                    } else if (event.data instanceof Blob) {
-                        rawText = await event.data.text();
-                    } else {
-                        return;
-                    }
-
-                    const data = JSON.parse(rawText);
-
-                    if (data.setupComplete) {
-                        addLog('Cấu hình AI hoàn tất. Bắt đầu nói!', 'ok');
-                        return;
-                    }
-
-                    const serverContent = data.serverContent;
-                    if (!serverContent) return;
-
-                    // Handle user interruption
-                    if (serverContent.interrupted) {
-                        addLog('Phát hiện ngắt lời -> Dừng phát âm thanh cũ.', 'warn');
-                        stopAudioPlayback();
-                        if (isConnected) setStatus('listening', 'Đang nghe & dịch...');
-                        return;
-                    }
-
-                    // Handle model output parts (audio/text)
-                    if (serverContent.modelTurn && serverContent.modelTurn.parts) {
-                        for (const part of serverContent.modelTurn.parts) {
-                            if (part.text) {
-                                addLog(`AI: ${part.text}`, 'ai');
-                            }
-                            if (part.inlineData && part.inlineData.data) {
-                                const mime = part.inlineData.mimeType || '';
-                                if (mime.startsWith('audio/pcm') || !mime) {
-                                    playPCMChunk(part.inlineData.data);
-                                }
-                            }
-                        }
-                    }
-
-                    if (serverContent.turnComplete) {
-                        // Turn finished; status returns to listening when playback queue drains
-                    }
-                } catch (err) {
-                    addLog(`Lỗi xử lý dữ liệu: ${err.message}`, 'err');
-                }
-            };
-
-            ws.onerror = (err) => {
-                addLog('Lỗi WebSocket xảy ra. Kiểm tra API Key, Model hoặc thử đổi sang v1alpha.', 'err');
-                showToast('Lỗi kết nối WebSocket! Vui lòng kiểm tra API Key.', 'error');
-            };
-
-            ws.onclose = (event) => {
-                const reason = event.reason ? ` (${event.reason})` : '';
-                addLog(`WebSocket đã đóng [code: ${event.code}]${reason}`, event.code === 1000 ? 'info' : 'warn');
-                if (isConnected) {
-                    stopTranslator(false);
-                    if (event.code !== 1000) {
-                        showToast(`Mất kết nối (mã ${event.code}). Vui lòng thử lại.`, 'error');
-                    }
-                }
-            };
-        }
-
-        function startMicStreaming() {
-            if (!inputAudioCtx || !micStream) return;
-
-            micSourceNode = inputAudioCtx.createMediaStreamSource(micStream);
-            const bufferSize = 4096;
-            scriptProcessor = inputAudioCtx.createScriptProcessor(bufferSize, 1, 1);
-
-            scriptProcessor.onaudioprocess = (event) => {
-                if (!isConnected || !ws || ws.readyState !== WebSocket.OPEN) return;
-
-                const inputData = event.inputBuffer.getChannelData(0);
-
-                // Calculate mic level for visualizer
-                let sum = 0;
-                for (let i = 0; i < inputData.length; i++) {
-                    sum += inputData[i] * inputData[i];
-                }
-                const rms = Math.sqrt(sum / inputData.length);
-                inputAudioLevel = isMuted ? 0 : Math.min(1, rms * 6);
-
-                if (isMuted) return;
-
-                // Downsample to 16kHz Int16 PCM
-                const downsampled = downsampleBuffer(inputData, inputAudioCtx.sampleRate, 16000);
-                const pcm16 = floatTo16BitPCM(downsampled);
-                const base64Data = arrayBufferToBase64(pcm16);
-
-                const payload = {
-                    realtimeInput: {
-                        mediaChunks: [
-                            {
-                                mimeType: 'audio/pcm;rate=16000',
-                                data: base64Data
-                            }
-                        ]
-                    }
-                };
-                ws.send(JSON.stringify(payload));
-            };
-
-            micSourceNode.connect(scriptProcessor);
-            scriptProcessor.connect(inputAudioCtx.destination);
-        }
-
-        function playPCMChunk(base64Data) {
-            if (!outputAudioCtx) return;
-
-            const float32Data = base64ToFloat32PCM(base64Data);
-            if (float32Data.length === 0) return;
-
-            // Calculate output level for visualizer
-            let sum = 0;
-            for (let i = 0; i < float32Data.length; i += 4) {
-                sum += float32Data[i] * float32Data[i];
-            }
-            const rms = Math.sqrt(sum / (float32Data.length / 4));
-            outputAudioLevel = Math.min(1, rms * 5);
-
-            const audioBuffer = outputAudioCtx.createBuffer(1, float32Data.length, 24000);
-            audioBuffer.getChannelData(0).set(float32Data);
-
-            const source = outputAudioCtx.createBufferSource();
-            source.buffer = audioBuffer;
-            source.connect(outputAudioCtx.destination);
-
-            const currentTime = outputAudioCtx.currentTime;
-            if (nextPlayTime < currentTime) {
-                nextPlayTime = currentTime + 0.04;
-            }
-
-            source.start(nextPlayTime);
-            nextPlayTime += audioBuffer.duration;
-            activeAudioSources.push(source);
-
-            setStatus('speaking', 'Đang phát giọng dịch...');
-
-            source.onended = () => {
-                activeAudioSources = activeAudioSources.filter(s => s !== source);
-                if (activeAudioSources.length === 0 && isConnected) {
-                    outputAudioLevel = 0;
-                    setStatus('listening', 'Đang nghe & dịch...');
-                }
-            };
-        }
-
-        function stopAudioPlayback() {
-            for (const source of activeAudioSources) {
-                try { source.stop(); } catch (e) {}
-            }
-            activeAudioSources = [];
-            nextPlayTime = 0;
-            outputAudioLevel = 0;
-        }
-
-        function stopTranslator(closeWs = true) {
-            isConnected = false;
-            isMuted = false;
-            updateMuteUI();
-            stopAudioPlayback();
-
-            if (scriptProcessor) {
-                try { scriptProcessor.disconnect(); } catch (e) {}
-                scriptProcessor = null;
-            }
-            if (micSourceNode) {
-                try { micSourceNode.disconnect(); } catch (e) {}
-                micSourceNode = null;
-            }
-            if (micStream) {
-                micStream.getTracks().forEach(track => track.stop());
-                micStream = null;
-            }
-            if (closeWs && ws) {
-                try { ws.close(1000, 'User stopped'); } catch (e) {}
-            }
-            ws = null;
-            inputAudioLevel = 0;
-            outputAudioLevel = 0;
-            setStatus('idle', 'Chưa kết nối');
-        }
-
-        function updateMuteUI() {
-            if (isMuted) {
-                dom.muteIconOff.classList.add('hidden');
-                dom.muteIconOn.classList.remove('hidden');
-                dom.muteBtnText.textContent = 'Bật mic';
-                dom.muteBtn.classList.add('border-rose-500/50', 'bg-rose-500/15');
-            } else {
-                dom.muteIconOff.classList.remove('hidden');
-                dom.muteIconOn.classList.add('hidden');
-                dom.muteBtnText.textContent = 'Tắt mic';
-                dom.muteBtn.classList.remove('border-rose-500/50', 'bg-rose-500/15');
-            }
-        }
-
-        /**
-         * =====================================================================
-         * 6. RESPONSIVE CANVAS AUDIO VISUALIZER
-         * =====================================================================
-         */
-        function resizeCanvas() {
-            const rect = dom.canvas.parentElement.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            dom.canvas.width = rect.width * dpr;
-            dom.canvas.height = rect.height * dpr;
-            const ctx = dom.canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
-        }
-
-        function renderVisualizer() {
-            const ctx = dom.canvas.getContext('2d');
-            const rect = dom.canvas.parentElement.getBoundingClientRect();
-            const width = rect.width;
-            const height = rect.height;
-
-            ctx.clearRect(0, 0, width, height);
-
-            const barCount = Math.min(48, Math.max(24, Math.floor(width / 10)));
-            const spacing = width / barCount;
-            const barWidth = spacing * 0.55;
-            const centerY = height / 2;
-            const time = performance.now() * 0.004;
-
-            // Smooth decay
-            inputAudioLevel *= 0.88;
-            outputAudioLevel *= 0.90;
-
-            const isAISpeaking = outputAudioLevel > 0.03;
-            const activeLevel = isAISpeaking ? outputAudioLevel : inputAudioLevel;
-
-            for (let i = 0; i < barCount; i++) {
-                const normalizedIdx = (i / barCount) * Math.PI;
-                const envelope = Math.sin(normalizedIdx);
-                const wave = Math.sin(time * 2 + i * 0.35) * 0.5 + 0.5;
-
-                let barHeight = 4;
-                if (isConnected) {
-                    barHeight = 4 + (activeLevel * (height * 0.78) * envelope * (0.4 + 0.6 * wave));
-                } else {
-                    barHeight = 3 + wave * 3 * envelope;
-                }
-
-                const x = i * spacing + (spacing - barWidth) / 2;
-                const y = centerY - barHeight / 2;
-
-                if (isAISpeaking) {
-                    ctx.fillStyle = `rgba(56, 189, 248, ${0.45 + envelope * 0.55})`; // Sky blue for AI
-                } else if (isConnected && !isMuted) {
-                    ctx.fillStyle = `rgba(52, 211, 153, ${0.45 + envelope * 0.55})`; // Emerald for Mic
-                } else {
-                    ctx.fillStyle = 'rgba(100, 116, 139, 0.35)'; // Slate for Idle
-                }
-
-                ctx.beginPath();
-                ctx.roundRect(x, y, barWidth, barHeight, 999);
-                ctx.fill();
-            }
-
-            animationFrameId = requestAnimationFrame(renderVisualizer);
-        }
-
-        /**
-         * =====================================================================
-         * 7. EVENT LISTENERS
-         * =====================================================================
-         */
-        dom.toggleSettingsBtn.addEventListener('click', () => {
-            dom.settingsPanel.classList.toggle('hidden');
-        });
-
-        dom.toggleKeyVisibility.addEventListener('click', () => {
-            const isPassword = dom.apiKeyInput.type === 'password';
-            dom.apiKeyInput.type = isPassword ? 'text' : 'password';
-        });
-
-        dom.modelSelect.addEventListener('change', () => {
-            if (dom.modelSelect.value === 'custom') {
-                dom.customModelInput.classList.remove('hidden');
-                dom.customModelInput.focus();
-            } else {
-                dom.customModelInput.classList.add('hidden');
-            }
-            saveSettings();
-        });
-
-        [dom.apiKeyInput, dom.langPairSelect, dom.voiceSelect, dom.apiVersionSelect, dom.customModelInput].forEach(el => {
-            el.addEventListener('change', saveSettings);
-            el.addEventListener('input', () => {
-                if (el === dom.apiKeyInput || el === dom.customModelInput) saveSettings();
-            });
-        });
-
-        dom.mainMicBtn.addEventListener('click', () => {
-            if (isConnected) {
-                stopTranslator(true);
-                showToast('Đã dừng phiên dịch.', 'info');
-            } else {
-                startTranslator();
-            }
-        });
-
-        dom.muteBtn.addEventListener('click', () => {
-            if (!isConnected) return;
-            isMuted = !isMuted;
-            updateMuteUI();
-            if (isMuted) {
-                setStatus('listening', 'Micro đang tạm tắt');
-            } else {
-                setStatus('listening', 'Đang nghe & dịch...');
-            }
-        });
-
-        dom.disconnectBtn.addEventListener('click', () => {
-            stopTranslator(true);
-            showToast('Đã ngắt kết nối.', 'info');
-        });
-
-        dom.toggleLogBtn.addEventListener('click', () => {
-            const isHidden = dom.logContainer.classList.toggle('hidden');
-            dom.logChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
-        });
-
-        dom.clearLogBtn.addEventListener('click', () => {
-            dom.logContent.innerHTML = '<div class="text-slate-500">Đã xóa nhật ký.</div>';
-        });
-
-        window.addEventListener('resize', resizeCanvas);
-
-        window.onload = () => {
-            loadSettings();
-            resizeCanvas();
-            renderVisualizer();
+        ws.onerror = () => {
+          log('Lỗi WebSocket. Kiểm tra lại API Key hoặc mạng.');
+          setStatus('Lỗi kết nối!', 'error');
         };
-    </script>
+
+        ws.onclose = (e) => {
+          log(`Đã ngắt kết nối (code: ${e.code}).`);
+          cleanup();
+        };
+      } catch (err) {
+        log('Lỗi: ' + err.message);
+        setStatus('Không thể khởi động: ' + err.message, 'error');
+        cleanup();
+      }
+    }
+
+    function startStreamingMic() {
+      const source = audioCtx.createMediaStreamSource(mediaStream);
+      processor = audioCtx.createScriptProcessor(4096, 1, 1);
+
+      processor.onaudioprocess = (e) => {
+        if (!isConnected || isMuted || !ws || ws.readyState !== WebSocket.OPEN) return;
+        const inputData = e.inputBuffer.getChannelData(0);
+        const pcm16 = downsampleTo16kHz(inputData, audioCtx.sampleRate);
+        const base64Audio = arrayBufferToBase64(pcm16.buffer);
+
+        const audioMsg = {
+          realtimeInput: {
+            mediaChunks: [
+              {
+                mimeType: 'audio/pcm;rate=16000',
+                data: base64Audio
+              }
+            ]
+          }
+        };
+        ws.send(JSON.stringify(audioMsg));
+      };
+
+      source.connect(processor);
+      processor.connect(audioCtx.destination);
+    }
+
+    function cleanup() {
+      isConnected = false;
+      isMuted = false;
+      micBtn.classList.remove('active');
+      muteBtn.disabled = true;
+      muteBtn.textContent = 'Tắt mic';
+      muteBtn.classList.remove('muted');
+      disconnectBtn.disabled = true;
+
+      if (processor) {
+        processor.disconnect();
+        processor = null;
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      if (ws) {
+        try { ws.close(); } catch (_) {}
+        ws = null;
+      }
+      if (statusEl.className !== 'status error') {
+        setStatus('Đã ngắt kết nối — nhấn Micro để bắt đầu lại');
+      }
+    }
+
+    micBtn.onclick = () => {
+      if (isConnected) {
+        cleanup();
+      } else {
+        connectAndStart();
+      }
+    };
+
+    muteBtn.onclick = () => {
+      isMuted = !isMuted;
+      muteBtn.textContent = isMuted ? 'Bật lại mic' : 'Tắt mic';
+      muteBtn.classList.toggle('muted', isMuted);
+      setStatus(isMuted ? 'Đã tạm tắt mic' : 'Đang nghe tiếng Nhật & dịch sang Việt...', isMuted ? '' : 'connected');
+    };
+
+    disconnectBtn.onclick = cleanup;
+  </script>
 </body>
 </html>
