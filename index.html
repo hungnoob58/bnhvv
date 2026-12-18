@@ -113,7 +113,6 @@
     .status.connected { color: var(--success); font-weight: 600; }
     .status.error { color: var(--danger); }
 
-    /* Thanh đo âm lượng mic */
     .meter-wrap {
       width: 100%;
       background: rgba(0, 0, 0, 0.45);
@@ -153,11 +152,11 @@
     .sub-btn.highlight { border-color: rgba(56, 189, 248, 0.45); color: var(--accent); }
 
     .log-box {
-      max-height: 210px;
+      max-height: 230px;
       overflow-y: auto;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       line-height: 1.45;
-      color: #cbd5e1;
+      color: #f1f5f9;
       background: rgba(0, 0, 0, 0.35);
       padding: 10px;
       border-radius: 12px;
@@ -170,18 +169,8 @@
       padding-left: 8px;
       word-break: break-word;
     }
-    .log-item.sys { border-left-color: #64748b; color: #94a3b8; font-family: ui-monospace, monospace; font-size: 0.75rem; }
-    .log-item.err { border-left-color: var(--danger); color: #fda4af; font-family: ui-monospace, monospace; font-size: 0.75rem; }
-    .replay-btn {
-      margin-left: 6px;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: var(--accent);
-      border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 0.72rem;
-      cursor: pointer;
-    }
+    .log-item.sys { border-left-color: #64748b; color: #94a3b8; font-family: ui-monospace, monospace; font-size: 0.74rem; }
+    .log-item.err { border-left-color: var(--danger); color: #fda4af; font-family: ui-monospace, monospace; font-size: 0.74rem; }
 
     .log-header {
       display: flex;
@@ -199,7 +188,7 @@
   <div class="container">
     <header>
       <h1>AI Live Translator</h1>
-      <div class="badge">🇯🇵 Tiếng Nhật ➔ 🇻🇳 Tiếng Việt</div>
+      <div class="badge">🇯🇵 Tiếng Nhật ➔ 🇻🇳 Tiếng Việt (Tự đọc liên tục)</div>
     </header>
 
     <div class="card">
@@ -214,9 +203,9 @@
       <div class="input-group">
         <label for="intervalRange">
           <span>Chu kỳ dịch ngầm</span>
-          <strong id="intervalLabel" style="color: var(--accent);">15 giây</strong>
+          <strong id="intervalLabel" style="color: var(--accent);">11 giây</strong>
         </label>
-        <input type="range" id="intervalRange" min="10" max="20" step="1" value="15" />
+        <input type="range" id="intervalRange" min="6" max="20" step="1" value="11" />
       </div>
     </div>
 
@@ -234,8 +223,7 @@
 
       <div class="btn-row">
         <button id="flushBtn" class="sub-btn highlight" disabled>Dịch ngay</button>
-        <button id="testVoiceBtn" class="sub-btn">Test loa</button>
-        <button id="disconnectBtn" class="sub-btn" disabled>Dừng</button>
+        <button id="disconnectBtn" class="sub-btn" disabled>Dừng hẳn</button>
       </div>
     </div>
 
@@ -248,7 +236,7 @@
     </div>
 
     <p class="note">
-      *Lưu ý trên iPhone: Gạt tắt chế độ im lặng (nút bên hông) để Safari phát được giọng đọc tiếng Việt.
+      *Lưu ý trên iPhone: Gạt tắt chế độ im lặng (nút bên hông). Đeo tai nghe để tiếng dịch không vọng lại vào mic.
     </p>
   </div>
 
@@ -259,7 +247,6 @@
     const intervalLabel = document.getElementById('intervalLabel');
     const micBtn = document.getElementById('micBtn');
     const flushBtn = document.getElementById('flushBtn');
-    const testVoiceBtn = document.getElementById('testVoiceBtn');
     const disconnectBtn = document.getElementById('disconnectBtn');
     const statusEl = document.getElementById('status');
     const meterBar = document.getElementById('meterBar');
@@ -295,18 +282,11 @@
     let speechQueue = [];
     let isSpeaking = false;
 
-    function addLog(msg, type = 'sys', speakableText = null) {
+    function addLog(msg, type = 'sys') {
       const time = new Date().toLocaleTimeString('vi-VN', { hour12: false });
       const div = document.createElement('div');
       div.className = 'log-item ' + type;
       div.textContent = `[${time}] ${msg}`;
-      if (speakableText) {
-        const btn = document.createElement('button');
-        btn.className = 'replay-btn';
-        btn.textContent = '🔊 Đọc lại';
-        btn.onclick = () => speakTextDirect(speakableText);
-        div.appendChild(btn);
-      }
       logBox.appendChild(div);
       logBox.scrollTop = logBox.scrollHeight;
     }
@@ -318,36 +298,18 @@
 
     clearLogBtn.onclick = () => { logBox.innerHTML = ''; };
 
-    // Mở khóa speechSynthesis cho iOS Safari ngay khi bấm nút
     function unlockIOSAudio() {
       if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const silent = new SpeechSynthesisUtterance('');
+        const silent = new SpeechSynthesisUtterance(' ');
         silent.volume = 0;
         window.speechSynthesis.speak(silent);
         window.speechSynthesis.getVoices();
       } catch (e) {}
     }
 
-    function speakTextDirect(text) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'vi-VN';
-      utter.rate = 1.05;
-      const voices = window.speechSynthesis.getVoices();
-      const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('vi'));
-      if (viVoice) utter.voice = viVoice;
-      window.speechSynthesis.speak(utter);
-    }
-
-    testVoiceBtn.onclick = () => {
-      unlockIOSAudio();
-      speakTextDirect('Alo, loa tiếng Việt đã sẵn sàng.');
-      addLog('Đã phát thử giọng đọc tiếng Việt.', 'sys');
-    };
-
+    // Tự động xếp hàng đọc tiếng Việt mà không làm kẹt vòng lặp thu âm
     function enqueueSpeech(text) {
       if (!('speechSynthesis' in window)) return;
       speechQueue.push(text);
@@ -358,24 +320,45 @@
       if (isSpeaking || speechQueue.length === 0) return;
       const text = speechQueue.shift();
 
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'vi-VN';
-      utter.rate = 1.05;
+      try {
+        // Đảm bảo không bị treo hàng đợi speechSynthesis trên Safari
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
 
-      const voices = window.speechSynthesis.getVoices();
-      const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('vi'));
-      if (viVoice) utter.voice = viVoice;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'vi-VN';
+        utter.rate = 1.08;
 
-      isSpeaking = true;
-      utter.onend = () => {
+        const voices = window.speechSynthesis.getVoices();
+        const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('vi'));
+        if (viVoice) utter.voice = viVoice;
+
+        isSpeaking = true;
+
+        // Timeout an toàn phòng khi Safari nuốt sự kiện onend
+        const safetyTimer = setTimeout(() => {
+          isSpeaking = false;
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          processSpeechQueue();
+        }, Math.max(4000, text.length * 110));
+
+        utter.onend = () => {
+          clearTimeout(safetyTimer);
+          isSpeaking = false;
+          // Kích hoạt lại AudioContext ngay sau khi đọc xong để mic không bao giờ bị dừng trên iOS
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          processSpeechQueue();
+        };
+        utter.onerror = () => {
+          clearTimeout(safetyTimer);
+          isSpeaking = false;
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          processSpeechQueue();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
         isSpeaking = false;
         processSpeechQueue();
-      };
-      utter.onerror = () => {
-        isSpeaking = false;
-        processSpeechQueue();
-      };
-      window.speechSynthesis.speak(utter);
+      }
     }
 
     function downsampleTo16kHz(float32Array, inputSampleRate) {
@@ -452,10 +435,12 @@
     }
 
     function dispatchCurrentChunk() {
+      // Luôn reset bộ đếm ngay cả khi buffer rỗng để không bao giờ bị kẹt kiểu 22s/11s
+      elapsedSeconds = 0;
       if (currentPcmChunks.length === 0) return;
+
       const snapshot = currentPcmChunks;
       currentPcmChunks = [];
-      elapsedSeconds = 0;
 
       const id = ++chunkCounter;
       const base64Wav = encodeWavBase64(snapshot, 16000);
@@ -502,7 +487,7 @@
 
         const translated = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
         if (translated) {
-          addLog(`#${id}: ${translated}`, '', translated);
+          addLog(`#${id}: ${translated}`, '');
           enqueueSpeech(translated);
         } else {
           addLog(`Đoạn #${id}: không nghe thấy tiếng Nhật.`, 'sys');
@@ -524,7 +509,6 @@
       localStorage.setItem('gemini_api_key', apiKey);
       localStorage.setItem('gemini_model', modelNameInput.value.trim());
 
-      // Mở khóa audio ngay trong cú bấm tay
       unlockIOSAudio();
 
       try {
@@ -546,7 +530,6 @@
           if (!isRecording) return;
           const inputData = e.inputBuffer.getChannelData(0);
 
-          // Tính mức âm lượng để hiển thị thanh sóng
           let sum = 0;
           for (let i = 0; i < inputData.length; i++) sum += inputData[i] * inputData[i];
           const rms = Math.sqrt(sum / inputData.length);
@@ -570,6 +553,9 @@
 
         tickTimer = setInterval(() => {
           if (!isRecording) return;
+          // Tự đánh thức AudioContext nếu iOS tạm treo
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
           elapsedSeconds++;
           setStatus(`Đang thu... (${elapsedSeconds}s/${chunkSeconds}s${pendingTasks ? ` | đang dịch: ${pendingTasks}` : ''})`, 'connected');
           if (elapsedSeconds >= chunkSeconds) {
