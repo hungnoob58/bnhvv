@@ -36,15 +36,8 @@
       gap: 16px;
     }
 
-    header {
-      text-align: center;
-      padding: 12px 0 4px;
-    }
-    header h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
+    header { text-align: center; padding: 10px 0 2px; }
+    header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
     .badge {
       display: inline-block;
       margin-top: 6px;
@@ -61,27 +54,16 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 18px;
+      padding: 16px;
       backdrop-filter: blur(12px);
     }
 
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .input-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
     .input-group:last-child { margin-bottom: 0; }
-    label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-weight: 500;
-      display: flex;
-      justify-content: space-between;
-    }
-    input, select {
+    label { font-size: 0.82rem; color: var(--muted); font-weight: 500; display: flex; justify-content: space-between; }
+    input {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: rgba(11, 15, 25, 0.7);
@@ -89,20 +71,20 @@
       font-size: 0.92rem;
       outline: none;
     }
-    input:focus, select:focus { border-color: var(--accent); }
+    input:focus { border-color: var(--accent); }
     input[type="range"] { padding: 0; accent-color: var(--accent); }
 
     .main-controls {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      padding: 20px 16px;
+      gap: 12px;
+      padding: 18px 16px;
     }
 
     .mic-btn {
-      width: 96px;
-      height: 96px;
+      width: 92px;
+      height: 92px;
       border-radius: 50%;
       border: none;
       background: linear-gradient(135deg, #0ea5e9, #2563eb);
@@ -127,20 +109,35 @@
       100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
     }
 
-    .status {
-      font-size: 0.92rem;
-      color: var(--muted);
-      text-align: center;
-      min-height: 22px;
-    }
+    .status { font-size: 0.92rem; color: var(--muted); text-align: center; min-height: 22px; }
     .status.connected { color: var(--success); font-weight: 600; }
     .status.error { color: var(--danger); }
 
-    .btn-row {
-      display: flex;
-      gap: 10px;
+    /* Thanh đo âm lượng mic */
+    .meter-wrap {
       width: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
     }
+    .meter-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #38bdf8, #f43f5e);
+      transition: width 0.08s linear;
+    }
+    .meter-label {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: -6px;
+    }
+
+    .btn-row { display: flex; gap: 10px; width: 100%; }
     .sub-btn {
       flex: 1;
       padding: 10px;
@@ -153,24 +150,39 @@
       cursor: pointer;
     }
     .sub-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .sub-btn.highlight {
-      border-color: rgba(56, 189, 248, 0.45);
-      color: var(--accent);
-    }
+    .sub-btn.highlight { border-color: rgba(56, 189, 248, 0.45); color: var(--accent); }
 
     .log-box {
-      max-height: 190px;
+      max-height: 210px;
       overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       line-height: 1.45;
       color: #cbd5e1;
       background: rgba(0, 0, 0, 0.35);
       padding: 10px;
       border-radius: 12px;
-      white-space: pre-wrap;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .log-item {
+      border-left: 3px solid var(--accent);
+      padding-left: 8px;
       word-break: break-word;
     }
+    .log-item.sys { border-left-color: #64748b; color: #94a3b8; font-family: ui-monospace, monospace; font-size: 0.75rem; }
+    .log-item.err { border-left-color: var(--danger); color: #fda4af; font-family: ui-monospace, monospace; font-size: 0.75rem; }
+    .replay-btn {
+      margin-left: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
     .log-header {
       display: flex;
       justify-content: space-between;
@@ -179,19 +191,8 @@
       font-size: 0.85rem;
       color: var(--muted);
     }
-    .clear-btn {
-      background: none;
-      border: none;
-      color: var(--accent);
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .note {
-      font-size: 0.78rem;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.4;
-    }
+    .clear-btn { background: none; border: none; color: var(--accent); font-size: 0.8rem; cursor: pointer; }
+    .note { font-size: 0.76rem; color: var(--muted); text-align: center; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -222,9 +223,19 @@
     <div class="card main-controls">
       <button id="micBtn" class="mic-btn" title="Bắt đầu / Dừng">🎙️</button>
       <div id="status" class="status">Sẵn sàng — nhấn Micro để bắt đầu</div>
+
+      <div class="meter-wrap">
+        <div id="meterBar" class="meter-bar"></div>
+      </div>
+      <div class="meter-label">
+        <span>Âm lượng mic thu được</span>
+        <span id="dbText">0%</span>
+      </div>
+
       <div class="btn-row">
         <button id="flushBtn" class="sub-btn highlight" disabled>Dịch ngay</button>
-        <button id="disconnectBtn" class="sub-btn" disabled>Dừng hẳn</button>
+        <button id="testVoiceBtn" class="sub-btn">Test loa</button>
+        <button id="disconnectBtn" class="sub-btn" disabled>Dừng</button>
       </div>
     </div>
 
@@ -237,7 +248,7 @@
     </div>
 
     <p class="note">
-      Mic vẫn thu liên tục khi đang dịch ngầm mỗi 10–20 giây để không bỏ lỡ câu tiếp theo.
+      *Lưu ý trên iPhone: Gạt tắt chế độ im lặng (nút bên hông) để Safari phát được giọng đọc tiếng Việt.
     </p>
   </div>
 
@@ -248,8 +259,11 @@
     const intervalLabel = document.getElementById('intervalLabel');
     const micBtn = document.getElementById('micBtn');
     const flushBtn = document.getElementById('flushBtn');
+    const testVoiceBtn = document.getElementById('testVoiceBtn');
     const disconnectBtn = document.getElementById('disconnectBtn');
     const statusEl = document.getElementById('status');
+    const meterBar = document.getElementById('meterBar');
+    const dbText = document.getElementById('dbText');
     const logBox = document.getElementById('logBox');
     const clearLogBtn = document.getElementById('clearLogBtn');
 
@@ -273,7 +287,6 @@
     let mediaStream = null;
     let processor = null;
     let isRecording = false;
-
     let currentPcmChunks = [];
     let elapsedSeconds = 0;
     let tickTimer = null;
@@ -282,9 +295,19 @@
     let speechQueue = [];
     let isSpeaking = false;
 
-    function log(msg) {
+    function addLog(msg, type = 'sys', speakableText = null) {
       const time = new Date().toLocaleTimeString('vi-VN', { hour12: false });
-      logBox.textContent += `[${time}] ${msg}\n`;
+      const div = document.createElement('div');
+      div.className = 'log-item ' + type;
+      div.textContent = `[${time}] ${msg}`;
+      if (speakableText) {
+        const btn = document.createElement('button');
+        btn.className = 'replay-btn';
+        btn.textContent = '🔊 Đọc lại';
+        btn.onclick = () => speakTextDirect(speakableText);
+        div.appendChild(btn);
+      }
+      logBox.appendChild(div);
       logBox.scrollTop = logBox.scrollHeight;
     }
 
@@ -293,7 +316,67 @@
       statusEl.className = 'status ' + type;
     }
 
-    clearLogBtn.onclick = () => { logBox.textContent = ''; };
+    clearLogBtn.onclick = () => { logBox.innerHTML = ''; };
+
+    // Mở khóa speechSynthesis cho iOS Safari ngay khi bấm nút
+    function unlockIOSAudio() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const silent = new SpeechSynthesisUtterance('');
+        silent.volume = 0;
+        window.speechSynthesis.speak(silent);
+        window.speechSynthesis.getVoices();
+      } catch (e) {}
+    }
+
+    function speakTextDirect(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'vi-VN';
+      utter.rate = 1.05;
+      const voices = window.speechSynthesis.getVoices();
+      const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('vi'));
+      if (viVoice) utter.voice = viVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    testVoiceBtn.onclick = () => {
+      unlockIOSAudio();
+      speakTextDirect('Alo, loa tiếng Việt đã sẵn sàng.');
+      addLog('Đã phát thử giọng đọc tiếng Việt.', 'sys');
+    };
+
+    function enqueueSpeech(text) {
+      if (!('speechSynthesis' in window)) return;
+      speechQueue.push(text);
+      processSpeechQueue();
+    }
+
+    function processSpeechQueue() {
+      if (isSpeaking || speechQueue.length === 0) return;
+      const text = speechQueue.shift();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'vi-VN';
+      utter.rate = 1.05;
+
+      const voices = window.speechSynthesis.getVoices();
+      const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('vi'));
+      if (viVoice) utter.voice = viVoice;
+
+      isSpeaking = true;
+      utter.onend = () => {
+        isSpeaking = false;
+        processSpeechQueue();
+      };
+      utter.onerror = () => {
+        isSpeaking = false;
+        processSpeechQueue();
+      };
+      window.speechSynthesis.speak(utter);
+    }
 
     function downsampleTo16kHz(float32Array, inputSampleRate) {
       if (inputSampleRate === 16000) {
@@ -368,36 +451,6 @@
       return btoa(binary);
     }
 
-    function enqueueSpeech(text) {
-      if (!('speechSynthesis' in window)) return;
-      speechQueue.push(text);
-      processSpeechQueue();
-    }
-
-    function processSpeechQueue() {
-      if (isSpeaking || speechQueue.length === 0) return;
-      const text = speechQueue.shift();
-
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'vi-VN';
-      utter.rate = 1.05;
-
-      const voices = window.speechSynthesis.getVoices();
-      const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('vi'));
-      if (viVoice) utter.voice = viVoice;
-
-      isSpeaking = true;
-      utter.onend = () => {
-        isSpeaking = false;
-        processSpeechQueue();
-      };
-      utter.onerror = () => {
-        isSpeaking = false;
-        processSpeechQueue();
-      };
-      window.speechSynthesis.speak(utter);
-    }
-
     function dispatchCurrentChunk() {
       if (currentPcmChunks.length === 0) return;
       const snapshot = currentPcmChunks;
@@ -407,7 +460,7 @@
       const id = ++chunkCounter;
       const base64Wav = encodeWavBase64(snapshot, 16000);
       pendingTasks++;
-      log(`Đoạn #${id}: đang dịch ngầm...`);
+      addLog(`Đoạn #${id}: đang gửi đi dịch ngầm...`, 'sys');
 
       translateChunkInBackground(id, base64Wav);
     }
@@ -449,13 +502,13 @@
 
         const translated = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
         if (translated) {
-          log(`Đoạn #${id} ➔ ${translated}`);
+          addLog(`#${id}: ${translated}`, '', translated);
           enqueueSpeech(translated);
         } else {
-          log(`Đoạn #${id}: không có tiếng Nhật.`);
+          addLog(`Đoạn #${id}: không nghe thấy tiếng Nhật.`, 'sys');
         }
       } catch (err) {
-        log(`Lỗi đoạn #${id}: ${err.message}`);
+        addLog(`Lỗi đoạn #${id}: ${err.message}`, 'err');
       } finally {
         pendingTasks = Math.max(0, pendingTasks - 1);
       }
@@ -471,6 +524,9 @@
       localStorage.setItem('gemini_api_key', apiKey);
       localStorage.setItem('gemini_model', modelNameInput.value.trim());
 
+      // Mở khóa audio ngay trong cú bấm tay
+      unlockIOSAudio();
+
       try {
         setStatus('Đang xin quyền micro...');
         mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -483,13 +539,22 @@
 
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') await audioCtx.resume();
-        if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 
         const source = audioCtx.createMediaStreamSource(mediaStream);
         processor = audioCtx.createScriptProcessor(4096, 1, 1);
         processor.onaudioprocess = (e) => {
           if (!isRecording) return;
-          currentPcmChunks.push(downsampleTo16kHz(e.inputBuffer.getChannelData(0), audioCtx.sampleRate));
+          const inputData = e.inputBuffer.getChannelData(0);
+
+          // Tính mức âm lượng để hiển thị thanh sóng
+          let sum = 0;
+          for (let i = 0; i < inputData.length; i++) sum += inputData[i] * inputData[i];
+          const rms = Math.sqrt(sum / inputData.length);
+          const pct = Math.min(100, Math.round(rms * 350));
+          meterBar.style.width = pct + '%';
+          dbText.textContent = pct + '%';
+
+          currentPcmChunks.push(downsampleTo16kHz(inputData, audioCtx.sampleRate));
         };
 
         source.connect(processor);
@@ -500,19 +565,19 @@
         micBtn.classList.add('active');
         flushBtn.disabled = false;
         disconnectBtn.disabled = false;
-        setStatus(`Đang nghe tiếng Nhật... (0s/${chunkSeconds}s)`, 'connected');
-        log(`Bắt đầu thu âm (model: ${modelNameInput.value.trim()}).`);
+        setStatus(`Đang thu... (0s/${chunkSeconds}s)`, 'connected');
+        addLog(`Bắt đầu thu âm (model: ${modelNameInput.value.trim()}).`, 'sys');
 
         tickTimer = setInterval(() => {
           if (!isRecording) return;
           elapsedSeconds++;
-          setStatus(`Đang nghe tiếng Nhật... (${elapsedSeconds}s/${chunkSeconds}s${pendingTasks ? `, đang dịch: ${pendingTasks}` : ''})`, 'connected');
+          setStatus(`Đang thu... (${elapsedSeconds}s/${chunkSeconds}s${pendingTasks ? ` | đang dịch: ${pendingTasks}` : ''})`, 'connected');
           if (elapsedSeconds >= chunkSeconds) {
             dispatchCurrentChunk();
           }
         }, 1000);
       } catch (err) {
-        log('Lỗi micro: ' + err.message);
+        addLog('Lỗi micro: ' + err.message, 'err');
         setStatus('Không thể mở micro: ' + err.message, 'error');
         stopRecording();
       }
@@ -523,6 +588,8 @@
         dispatchCurrentChunk();
       }
       isRecording = false;
+      meterBar.style.width = '0%';
+      dbText.textContent = '0%';
       if (tickTimer) {
         clearInterval(tickTimer);
         tickTimer = null;
